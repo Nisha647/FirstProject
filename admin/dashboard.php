@@ -100,6 +100,7 @@ a.card{text-decoration:none;color:inherit}
     <a href="doctors.php">Doctors</a>
     <a href="patients.php">Patients</a>
     <a href="departments.php">Departments</a>
+    <!--<a href="../users/change_password.php">Change Password</a>  Added link -->
     <a href="../users/logout.php">Logout</a>
 </div>
 
@@ -112,7 +113,6 @@ a.card{text-decoration:none;color:inherit}
     <!-- TOP BAR -->
     <div class="top">
         <div class="welcome">Welcome, <?= $_SESSION['name']; ?> 👋</div>
-
     </div>
 
     <!-- CARDS -->
@@ -148,7 +148,7 @@ a.card{text-decoration:none;color:inherit}
 function goBack(){
     window.history.back(); // goes to the previous page
     // OR to a specific page:
-     window.location.href = '../users/index.php';
+    window.location.href = '../users/index.php';
 }
 </script>
 

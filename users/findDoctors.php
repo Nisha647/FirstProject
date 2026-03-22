@@ -24,6 +24,16 @@ $doctor_result = $conn->query($doctor_sql);
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
 .container{width:95%;margin:auto;padding:20px;}
+.back-btn{
+    display:inline-block;
+    margin-bottom:15px;
+    padding:8px 12px;
+    background:#555;
+    color:#fff;
+    border-radius:4px;
+    text-decoration:none;
+    cursor:pointer;
+}
 .search-bar{margin-bottom:20px;text-align:center;}
 .search-bar input[type="text"]{padding:10px;width:300px;border:1px solid #ccc;border-radius:4px;}
 .search-bar button{padding:10px 15px;margin-left:5px;border:none;border-radius:4px;color:#fff;cursor:pointer;}
@@ -59,6 +69,9 @@ $doctor_result = $conn->query($doctor_sql);
 <body>
 
 <div class="container">
+
+    <!-- Back button -->
+    <a class="back-btn" href="index.php">← Back</a>
 
     <div class="search-bar">
         <input type="text" id="searchInput" placeholder="Search Doctor's Name or Department" onkeypress="if(event.key==='Enter') filterDoctors()">

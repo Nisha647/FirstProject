@@ -12,7 +12,6 @@ $doctor_id = isset($_GET['doctor_id']) ? (int)$_GET['doctor_id'] : 0;
 $search    = isset($_GET['search']) ? trim($_GET['search']) : '';
 
 // ================= MAIN QUERY =================
-// Using `users` as patients
 $sql = "SELECT 
             u.id,
             u.fullname AS name,
@@ -33,11 +32,9 @@ if ($search !== '') {
     $sql .= " AND (u.fullname LIKE '%$search_safe%' OR u.email LIKE '%$search_safe%')";
 }
 
-// Group by patient to get latest appointment
 $sql .= " GROUP BY u.id
           ORDER BY latest_appointment DESC";
 
-// ================= RUN QUERY =================
 $patientResult = $conn->query($sql);
 if(!$patientResult){
     die("Patient Query Error: " . $conn->error);
@@ -61,11 +58,30 @@ th,td{border:1px solid #ddd;padding:10px;text-align:left;}
 th{background:#f1f1f1;}
 .action-btn{background:#1976ff;color:#fff;padding:6px 12px;border-radius:5px;text-decoration:none;}
 .footer{margin-top:10px;color:#555;}
+
+/* BACK BUTTON STYLE */
+.back-btn{
+    background:#1976ff;
+    color:#fff;
+    padding:8px 14px;
+    border-radius:6px;
+    display:inline-block;
+    margin-bottom:15px;
+    cursor:pointer;
+    text-decoration:none;
+}
+.back-btn:hover{
+    background:#125ecc;
+}
 </style>
 </head>
 <body>
 
 <div class="container">
+
+<!-- BACK BUTTON -->
+<a href="javascript:history.back()" class="back-btn">← Back</a>
+
 <h2>Patients with Appointments</h2>
 
 <!-- FILTER FORM -->
@@ -123,5 +139,6 @@ Showing <?= $patientResult->num_rows ?> patients
 </div>
 
 </div>
+
 </body>
 </html>

@@ -20,6 +20,16 @@ $dept_result = $conn->query($dept_sql);
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
 .container{width:95%;margin:auto;padding:20px;}
+.back-btn{
+    display:inline-block;
+    margin-bottom:15px;
+    padding:8px 12px;
+    background:#555;
+    color:#fff;
+    border-radius:4px;
+    text-decoration:none;
+    cursor:pointer;
+}
 .search-bar{margin-bottom:20px;text-align:center;}
 .search-bar input[type="text"]{padding:10px;width:300px;border:1px solid #ccc;border-radius:4px;}
 .search-bar button{padding:10px 15px;margin-left:5px;border:none;border-radius:4px;color:#fff;cursor:pointer;}
@@ -46,6 +56,8 @@ $dept_result = $conn->query($dept_sql);
 
 <div class="container">
 
+    <a class="back-btn" href="index.php">← Back</a> <!-- Back button -->
+
     <div class="search-bar">
         <input type="text" id="searchInput" placeholder="Search for department">
         <button class="btn-filter" onclick="filterDepartments()">Filter</button>
@@ -59,7 +71,10 @@ $dept_result = $conn->query($dept_sql);
                 $image = !empty($dept['image']) ? "../uploads/".$dept['image'] : "https://via.placeholder.com/200x150?text=No+image";
                 $deptName = urlencode($dept['name']); // safe for URL
                 ?>
-                <a href="doctors.php?department=<?php echo $deptName; ?>" class="department-card">
+                <a href="<?php 
+                        // Link Neurology to neurology.php, others to doctors.php
+                        echo ($dept['name'] == 'Neurology') ? 'neurology.php' : 'doctors.php?department='.$deptName; 
+                    ?>" class="department-card">
                     <img src="<?php echo $image; ?>" alt="<?php echo htmlspecialchars($dept['name']); ?>">
                     <h3><?php echo htmlspecialchars($dept['name']); ?></h3>
                 </a>

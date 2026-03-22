@@ -23,7 +23,7 @@ SELECT
     a.id,
     a.apt_date,
     a.apt_time,
-    a.status,
+    IFNULL(a.status,'Pending') AS status,   -- fallback for empty/null
     d.name AS doctor_name,
     dep.name AS department_name
 FROM appointments a
@@ -43,8 +43,7 @@ $result = $stmt->get_result();
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>User Dashboard</title>
-
+<title>User Dashboard | My Appointments</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
 body{background:#f4f4f4;padding:25px;}
@@ -57,15 +56,14 @@ body{background:#f4f4f4;padding:25px;}
 .section{display:none;}
 .section.active{display:block;}
 table{width:100%;border-collapse:collapse;margin-top:10px;}
-th,td{padding:12px;border-bottom:1px solid #eee;}
+th,td{padding:12px;border-bottom:1px solid #eee;text-align:center;}
 th{background:#f1f1f1;}
 .status{padding:5px 12px;border-radius:8px;color:#fff;font-size:14px;display:inline-block;}
-.Pending{background:#f59e0b;}        /* 🟡 Pending */
-.Confirmed{background:#10b981;}      /* old (not removed) */
-.Approved{background:#10b981;}       /* 🟢 Approved */
-.Cancelled{background:#ef4444;}      /* 🔴 Cancelled */
+.Pending{background:#f59e0b;}       /* 🟡 Pending */
+.Approved{background:#10b981;}      /* 🟢 Approved */
+.Cancelled{background:#ef4444;}     /* 🔴 Cancelled */
+.Deleted{background:#6c757d;}       /* ⚫ Deleted */
 button{padding:8px 14px;background:#0a79df;color:#fff;border:none;border-radius:6px;cursor:pointer;}
-input{padding:10px;width:100%;margin:8px 0;}
 .back-btn{
     background:#1976ff;color:#fff;padding:8px 14px;border-radius:6px;
     display:inline-block;margin-bottom:15px;cursor:pointer;
@@ -118,13 +116,15 @@ $i=1; while($row = $result->fetch_assoc()): ?>
 <td><?= date("h:i A", strtotime($row['apt_time'])) ?></td>
 <td>
 <?php 
-$status = strtolower($row['status']); // case-insensitive
+$status = trim(strtolower($row['status']));
 if($status=='pending'): ?>
     <span class="status Pending">🟡 Pending</span>
 <?php elseif($status=='approved'): ?>
     <span class="status Approved">🟢 Approved</span>
 <?php elseif($status=='cancelled'): ?>
     <span class="status Cancelled">🔴 Cancelled</span>
+<?php elseif($status=='deleted'): ?>
+    <span class="status Deleted">⚫ Deleted</span>
 <?php else: ?>
     <span class="status"><?= htmlspecialchars($row['status']) ?></span>
 <?php endif; ?>
@@ -144,7 +144,6 @@ No appointments found
 <!-- CHANGE PASSWORD -->
 <div id="password" class="section">
 <h3>Change Password</h3>
-
 <form method="POST" action="change_password.php">
 <input type="password" name="old_password" placeholder="Old Password" required>
 <input type="password" name="new_password" placeholder="New Password" required>
@@ -165,9 +164,8 @@ function showSection(id,el){
     el.classList.add("active");
 }
 
-// BACK BUTTON FUNCTION
 function goBack(){
-    window.location.href = "index.php"; // Change to your home page
+    window.history.back();
 }
 </script>
 

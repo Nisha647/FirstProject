@@ -13,14 +13,25 @@ if(isset($_POST['register'])){
     if($role === 'doctor'){
         // Check if email exists in doctors table
         $stmt = $conn->prepare("SELECT * FROM doctors WHERE email = ? LIMIT 1");
+        if(!$stmt){
+            die("Prepare failed: " . $conn->error);
+        }
         $stmt->bind_param("s", $email);
         $stmt->execute();
         $result = $stmt->get_result();
+
         if($result->num_rows > 0){
             $error = "Email already registered as doctor";
         } else {
-            $stmt = $conn->prepare("INSERT INTO doctors (fullname, email, password,role, created_at) VALUES (?, ?, ?, NOW())");
-            $stmt->bind_param("sss", $fullname, $email, $hashed_password);
+
+            // ✅ FIXED INSERT QUERY
+            $stmt = $conn->prepare("INSERT INTO doctors (fullname, email, password, role, created_at) VALUES (?, ?, ?, ?, NOW())");
+            if(!$stmt){
+                die("Prepare failed: " . $conn->error);
+            }
+
+            $stmt->bind_param("ssss", $fullname, $email, $hashed_password, $role);
+
             if($stmt->execute()){
                 $_SESSION['doctor_id'] = $conn->insert_id;
                 $_SESSION['name'] = $fullname;
@@ -31,21 +42,35 @@ if(isset($_POST['register'])){
                 $error = "Registration failed, try again";
             }
         }
+
     } else { // user or admin
+
         // Check if email exists in users table
         $stmt = $conn->prepare("SELECT * FROM users WHERE email = ? LIMIT 1");
+        if(!$stmt){
+            die("Prepare failed: " . $conn->error);
+        }
+
         $stmt->bind_param("s", $email);
         $stmt->execute();
         $result = $stmt->get_result();
+
         if($result->num_rows > 0){
             $error = "Email already registered";
         } else {
+
             $stmt = $conn->prepare("INSERT INTO users (fullname, email, password, role) VALUES (?, ?, ?, ?)");
+            if(!$stmt){
+                die("Prepare failed: " . $conn->error);
+            }
+
             $stmt->bind_param("ssss", $fullname, $email, $hashed_password, $role);
+
             if($stmt->execute()){
                 $_SESSION['user_id'] = $conn->insert_id;
                 $_SESSION['name'] = $fullname;
                 $_SESSION['role'] = $role;
+
                 if($role === 'admin'){
                     header("Location: ../admin/dashboard.php");
                 } else {
@@ -85,15 +110,19 @@ a{font-size:14px; color:#1f3c88; text-decoration:none;}
 <input type="text" name="fullname" placeholder="Full Name" required>
 <input type="email" name="email" placeholder="Email" required>
 <input type="password" name="password" placeholder="Password" required>
+
 <select name="role" required>
     <option value="">-- Select Role --</option>
     <option value="user">User</option>
     <option value="admin">Admin</option>
     <option value="doctor">Doctor</option>
 </select>
+
 <button name="register">Register</button>
+
 <p style="margin-top:10px;">Already have an account? <a href="login.php">Login</a></p>
 </form>
+
 </div>
 
 </body>
